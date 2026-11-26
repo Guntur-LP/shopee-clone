@@ -1,0 +1,287 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model (Shopee Clone — Spark Plan, Standard (default) DB)
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Fields:
+//   - email: string (required, valid email, 1..254 chars, immutable) - User email (PII)
+//   - role: string (required, 'customer' | 'seller', immutable) - User role for RBAC
+//   - createdAt: timestamp (required, immutable) - Account creation timestamp
+//
+// Collection: products
+// Document ID: {productId} (auto-generated)
+// Fields:
+//   - name: string (required, trimmed length > 5, max 200 chars) - Product name
+//   - description: string (required, trimmed length > 0, max 5000 chars) - Product description
+//   - price: number (required, > 0, <= 1000000000000) - Unit price in IDR
+//   - stock: int (required, > 0 on create, >= 0 on update, <= 10000000) - Available stock quantity
+//   - category: string (required, fixed enum of 8 categories) - Product category
+//   - imageUrl: string | null (required key, null or string <= 450000 chars) - Base64 Data URL / URL / static path
+//   - sellerId: string (required, == creator uid, immutable) - Owning seller UID
+//   - createdAt: timestamp (required, immutable) - Product creation timestamp
+//
+// Subcollection: carts/{uid}/items
+// Document ID: {productId} (references products/{productId})
+// Fields:
+//   - productId: string (required, == {productId} wildcard, immutable) - Referenced product ID
+//   - quantity: int (required, 1..9999) - Quantity in cart
+//   - addedAt: timestamp (required) - Timestamp added or updated in cart
+//
+// Collection: orders
+// Document ID: {orderId} (auto-generated)
+// Fields:
+//   - userId: string (required, == request.auth.uid, immutable) - Owning customer UID
+//   - createdAt: timestamp (required, immutable) - Order creation timestamp
+//   - totalPrice: number (required, > 0, <= 100000000000000, immutable) - Grand total in IDR
+//   - items: list<map> (required, size 1..100, immutable) - Snapshot items at checkout
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the document path by UID
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if the authenticated user has a profile document with the expected role
+    function hasRole(role) {
+      return isAuthenticated() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == role;
+    }
+
+    // Role helpers (authoritative role stored immutably in users/{uid})
+    function isSeller() {
+      return hasRole('seller');
+    }
+
+    function isCustomer() {
+      return hasRole('customer');
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate only allowed fields exist
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Enforce exact schema (all required fields present, no extraneous fields)
+    function hasExactFields(fields) {
+      return hasRequiredFields(fields) && hasOnlyAllowedFields(fields);
+    }
+
+    // Validate immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() > 0 &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate product category against fixed PRD allowlist
+    function isValidCategory(category) {
+      return category is string && category in [
+        'Elektronik',
+        'Fashion Pria',
+        'Fashion Wanita',
+        'Kesehatan & Kecantikan',
+        'Rumah Tangga',
+        'Makanan & Minuman',
+        'Olahraga',
+        'Lainnya'
+      ];
+    }
+
+    // Validate product imageUrl (null, empty string, Base64 data URL, HTTPS URL, or relative path)
+    // Uses O(1) prefix slicing to avoid regex overhead on Base64 payloads up to 450KB
+    function isValidProductImageUrl(imageUrl) {
+      return imageUrl == null ||
+        (imageUrl is string &&
+         imageUrl.size() <= 450000 &&
+         (imageUrl == '' ||
+          (imageUrl.size() >= 11 && imageUrl[0:11] == 'data:image/') ||
+          (imageUrl.size() >= 8 && imageUrl[0:8] == 'https://') ||
+          (imageUrl.size() >= 1 && imageUrl[0:1] == '/')));
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update rules)
+    // ===============================================================
+
+    // Validate users/{uid} document
+    function isValidUser(data) {
+      return hasExactFields(['email', 'role', 'createdAt']) &&
+        isValidEmail(data.email) &&
+        (!('email' in request.auth.token) ||
+          !(request.auth.token.email is string) ||
+          data.email.lower() == request.auth.token.email.lower()) &&
+        data.role is string &&
+        data.role in ['customer', 'seller'] &&
+        data.createdAt is timestamp;
+    }
+
+    // Validate products/{productId} document
+    function isValidProduct(data) {
+      return hasExactFields([
+          'name',
+          'description',
+          'price',
+          'stock',
+          'category',
+          'imageUrl',
+          'sellerId',
+          'createdAt'
+        ]) &&
+        data.name is string &&
+        data.name.trim().size() > 5 &&
+        data.name.size() <= 200 &&
+        data.description is string &&
+        data.description.trim().size() > 0 &&
+        data.description.size() <= 5000 &&
+        data.price is number &&
+        data.price > 0 &&
+        data.price <= 1000000000000 &&
+        data.stock is int &&
+        data.stock >= 0 &&
+        data.stock <= 10000000 &&
+        isValidCategory(data.category) &&
+        isValidProductImageUrl(data.imageUrl) &&
+        data.sellerId is string &&
+        data.sellerId.size() > 0 &&
+        data.sellerId.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    // Seller owner updating their own product (sellerId and createdAt immutable)
+    function isValidSellerProductUpdate() {
+      return isSeller() &&
+        resource.data.sellerId == request.auth.uid &&
+        isValidProduct(request.resource.data) &&
+        areImmutableFieldsUnchanged(['sellerId', 'createdAt']);
+    }
+
+    // Customer decrementing ONLY stock during checkout runTransaction
+    function isValidCustomerStockDecrement() {
+      return isCustomer() &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock']) &&
+        request.resource.data.stock is int &&
+        resource.data.stock is int &&
+        request.resource.data.stock >= 0 &&
+        request.resource.data.stock < resource.data.stock &&
+        isValidProduct(request.resource.data);
+    }
+
+    // Validate carts/{uid}/items/{productId} document
+    function isValidCartItem(data, productId) {
+      return hasExactFields(['productId', 'quantity', 'addedAt']) &&
+        data.productId is string &&
+        data.productId == productId &&
+        data.productId.size() > 0 &&
+        data.productId.size() <= 128 &&
+        data.quantity is int &&
+        data.quantity >= 1 &&
+        data.quantity <= 9999 &&
+        data.addedAt is timestamp;
+    }
+
+    // Validate orders/{orderId} document
+    function isValidOrder(data) {
+      return hasExactFields(['userId', 'createdAt', 'totalPrice', 'items']) &&
+        data.userId is string &&
+        data.userId.size() > 0 &&
+        data.userId.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.totalPrice is number &&
+        data.totalPrice > 0 &&
+        data.totalPrice <= 100000000000000 &&
+        data.items is list &&
+        data.items.size() >= 1 &&
+        data.items.size() <= 100 &&
+        data.items[0] is map;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1. User profiles (contains PII: email)
+    // Only the user themselves can get and create their own profile.
+    // No enumeration (list), no role/profile mutation (update), no deletion (delete).
+    match /users/{uid} {
+      allow get: if isOwner(uid);
+      allow list: if false;
+      allow create: if isOwner(uid) && isValidUser(request.resource.data);
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // 2. Product catalog (no PII)
+    // Any authenticated user can read/query products.
+    // Only sellers can create (with stock > 0) and delete their own products.
+    // Updates allowed for seller owner OR customer checkout stock decrement only.
+    match /products/{productId} {
+      allow read: if isAuthenticated();
+      allow create: if isSeller() &&
+        isValidProduct(request.resource.data) &&
+        request.resource.data.sellerId == request.auth.uid &&
+        request.resource.data.stock > 0;
+      allow update: if isValidSellerProductUpdate() || isValidCustomerStockDecrement();
+      allow delete: if isSeller() && resource.data.sellerId == request.auth.uid;
+    }
+
+    // 3. Customer shopping cart items
+    // Strictly scoped to the authenticated customer owning {uid}.
+    match /carts/{uid}/items/{productId} {
+      allow read: if isOwner(uid) && isCustomer();
+      allow create: if isOwner(uid) &&
+        isCustomer() &&
+        isValidCartItem(request.resource.data, productId);
+      allow update: if isOwner(uid) &&
+        isCustomer() &&
+        isValidCartItem(request.resource.data, productId) &&
+        areImmutableFieldsUnchanged(['productId']);
+      allow delete: if isOwner(uid) && isCustomer();
+    }
+
+    // 4. Customer order history (immutable after creation)
+    // Only the owning customer can read/query (where userId == uid) and create orders.
+    match /orders/{orderId} {
+      allow read: if isCustomer() && resource.data.userId == request.auth.uid;
+      allow create: if isCustomer() &&
+        isValidOrder(request.resource.data) &&
+        request.resource.data.userId == request.auth.uid;
+      allow update: if false;
+      allow delete: if false;
+    }
+
+    // 5. Default deny fallback for all unmatched paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

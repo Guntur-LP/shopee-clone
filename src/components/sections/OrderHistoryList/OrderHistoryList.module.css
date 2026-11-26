@@ -1,0 +1,29 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.empty {
+  background-color: var(--g-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--s-7) var(--s-5);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.emptyTitle {
+  font-size: var(--t-h3);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.emptyDesc {
+  font-size: var(--t-small);
+  color: var(--muted);
+  max-width: 420px;
+}

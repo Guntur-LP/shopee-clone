@@ -1,0 +1,119 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-5);
+  border-radius: var(--r-sm);
+  border: 1px solid transparent;
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease),
+    transform var(--m-out) var(--ease);
+}
+
+.sm {
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  font-size: var(--t-small);
+}
+
+.md {
+  min-height: 44px;
+  padding: 0 var(--s-5);
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+.primary {
+  background-color: var(--brand-primary);
+  color: var(--ink-inverse);
+}
+
+.secondary {
+  background-color: var(--g-surface);
+  color: var(--ink);
+  border-color: var(--line-strong);
+}
+
+.outlineBrand {
+  background-color: var(--brand-tint);
+  color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.danger {
+  background-color: var(--danger);
+  color: var(--ink-inverse);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:not(:disabled):hover {
+    transition-duration: var(--m-in);
+    transform: translateY(-1px);
+  }
+
+  .primary:not(:disabled):hover {
+    background-color: var(--brand-hover);
+  }
+
+  .secondary:not(:disabled):hover {
+    background-color: var(--g-alt);
+    border-color: var(--ink);
+  }
+
+  .outlineBrand:not(:disabled):hover {
+    background-color: var(--brand-primary);
+    color: var(--ink-inverse);
+  }
+
+  .danger:not(:disabled):hover {
+    background-color: #b7241c;
+  }
+}
+
+.button:not(:disabled):active {
+  transition-duration: var(--m-press);
+  transform: translateY(1px) scale(0.985);
+}
+
+.button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.loader {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.65s linear infinite;
+}
+
+.content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+}
+
+.content svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

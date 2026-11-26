@@ -1,0 +1,38 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.inverse {
+  color: var(--ink-inverse);
+}
+
+.brand {
+  color: var(--brand-primary);
+}
+
+.mark {
+  flex-shrink: 0;
+}
+
+.textGroup {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-2);
+}
+
+.wordmark {
+  font-size: 20px;
+}
+
+.subtitle {
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--ink);
+  padding-left: var(--s-2);
+  border-left: 1px solid var(--line-strong);
+}

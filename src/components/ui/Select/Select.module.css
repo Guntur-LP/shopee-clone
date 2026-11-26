@@ -1,0 +1,24 @@
+.select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  background-color: var(--g-surface);
+  color: var(--ink);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  font-size: var(--t-body);
+  cursor: pointer;
+  transition:
+    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease);
+}
+
+.select:focus {
+  outline: none;
+  border-color: var(--brand-primary);
+  box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.16);
+}
+
+.error {
+  border-color: var(--danger);
+}

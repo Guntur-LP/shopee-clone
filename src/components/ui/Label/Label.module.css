@@ -1,0 +1,11 @@
+.label {
+  display: inline-block;
+  font-size: var(--t-small);
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.required {
+  color: var(--danger);
+  margin-left: 3px;
+}

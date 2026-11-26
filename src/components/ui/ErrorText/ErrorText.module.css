@@ -1,0 +1,5 @@
+.error {
+  font-size: var(--t-label);
+  color: var(--danger);
+  line-height: 1.4;
+}

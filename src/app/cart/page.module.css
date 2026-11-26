@@ -1,0 +1,28 @@
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.heading {
+  font-size: var(--t-h1);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.subheading {
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+.loadingWrap {
+  display: flex;
+  justify-content: center;
+  padding: var(--s-8) 0;
+}

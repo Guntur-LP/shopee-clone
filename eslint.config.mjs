@@ -10,6 +10,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Installed agent skills & test coverage:
+    ".agents/**",
+    "coverage/**",
   ]),
 ]);
 

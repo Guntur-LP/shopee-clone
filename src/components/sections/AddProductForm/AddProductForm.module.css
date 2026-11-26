@@ -1,0 +1,142 @@
+.card {
+  background-color: var(--g-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: var(--s-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  box-shadow: var(--shadow-sm);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.title {
+  font-size: var(--t-h3);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.subtitle {
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: var(--s-5);
+  align-items: start;
+}
+
+.previewCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+}
+
+.previewBox {
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+
+.dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: 46px;
+  padding: var(--s-2) var(--s-3);
+  border: 1.5px dashed var(--brand-primary);
+  border-radius: var(--r-sm);
+  background-color: var(--brand-tint);
+  color: var(--brand-primary);
+  font-size: var(--t-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--m-out) var(--ease);
+}
+
+.dropzone:hover {
+  background-color: #ffe6df;
+}
+
+.dropzoneText {
+  text-align: center;
+}
+
+.hiddenFileInput {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fieldsCol {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.twoCol {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s-4);
+}
+
+.priceInputWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.currencyPrefix {
+  position: absolute;
+  left: 12px;
+  font-size: var(--t-small);
+  font-weight: 600;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.priceInput {
+  padding-left: 38px;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .previewBox {
+    width: 100%;
+    max-width: 220px;
+    margin: 0 auto;
+  }
+
+  .twoCol {
+    grid-template-columns: 1fr;
+  }
+
+  .actions {
+    flex-direction: column-reverse;
+  }
+
+  .actions button {
+    width: 100%;
+  }
+}

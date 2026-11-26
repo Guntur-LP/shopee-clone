@@ -1,0 +1,51 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+
+.passwordWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.passwordInput {
+  padding-right: 46px;
+}
+
+.toggleBtn {
+  position: absolute;
+  right: 4px;
+  width: 38px;
+  height: 38px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.toggleBtn:hover {
+  color: var(--ink);
+  background-color: var(--g-main);
+}
+
+.footerText {
+  text-align: center;
+  font-size: var(--t-small);
+  color: var(--muted);
+  margin-top: var(--s-1);
+}
+
+.link {
+  color: var(--brand-primary);
+  font-weight: 700;
+}
+
+.link:hover {
+  text-decoration: underline;
+}

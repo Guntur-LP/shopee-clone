@@ -1,0 +1,20 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--g-main);
+}
+
+.main {
+  flex: 1;
+  padding: var(--s-5) 0 var(--s-7);
+}
+
+.footer {
+  background-color: var(--g-surface);
+  border-top: 1px solid var(--line);
+  padding: var(--s-4) 0;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}

@@ -1,0 +1,70 @@
+.section {
+  background-color: var(--g-surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-xs);
+  overflow: hidden;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  flex-wrap: wrap;
+  padding: var(--s-3) var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.titleGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.iconWrap {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-sm);
+  background-color: var(--brand-tint);
+  color: var(--brand-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.title {
+  font-size: var(--t-h3);
+  font-weight: 700;
+  color: var(--brand-primary);
+}
+
+.rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 196px;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+
+.railItem {
+  scroll-snap-align: start;
+}
+
+.empty {
+  padding: var(--s-6) var(--s-4);
+  text-align: center;
+  font-size: var(--t-small);
+  color: var(--muted);
+}
+
+@media (max-width: 639px) {
+  .rail {
+    grid-auto-columns: 164px;
+    padding: var(--s-3);
+  }
+}

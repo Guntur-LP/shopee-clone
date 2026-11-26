@@ -1,0 +1,79 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--s-3);
+}
+
+.option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--r-md);
+  background-color: var(--g-surface);
+  cursor: pointer;
+  min-height: 92px;
+  transition:
+    border-color var(--m-in) var(--ease),
+    background-color var(--m-in) var(--ease),
+    box-shadow var(--m-in) var(--ease);
+}
+
+.option:hover {
+  border-color: var(--brand-primary);
+  box-shadow: var(--shadow-xs);
+}
+
+.selected {
+  border-color: var(--brand-primary);
+  background-color: var(--brand-tint);
+  box-shadow: 0 0 0 1px var(--brand-primary);
+}
+
+.error {
+  border-color: var(--danger);
+}
+
+.radio {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.topRow {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+}
+
+.iconBox {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--g-main);
+  color: var(--ink);
+  flex-shrink: 0;
+}
+
+.selected .iconBox {
+  background-color: var(--brand-primary);
+  color: var(--ink-inverse);
+}
+
+.title {
+  font-size: var(--t-small);
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.desc {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.4;
+}

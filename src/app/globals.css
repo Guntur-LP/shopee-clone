@@ -1,40 +1,106 @@
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ===== Warna Brand & Aksen (Shopee Indonesia) ===== */
+  --brand-primary: #EE4D2D;
+  --brand-hover: #D73211;
+  --brand-deep: #C92A13;
+  --brand-warm: #FF7337;
+  --brand-tint: #FFF3F0;
+  --brand-gradient: linear-gradient(180deg, #F53D2D 0%, #FF6633 100%);
+  --brand-gradient-hero: linear-gradient(135deg, #EE4D2D 0%, #F53D2D 48%, #FF7337 100%);
+
+  /* ===== Permukaan & Teks Netral ===== */
+  --g-main: #F5F5F5;
+  --g-surface: #FFFFFF;
+  --g-alt: #FAFAFA;
+  --ink: #222222;
+  --muted: #666666;
+  --ink-inverse: #FFFFFF;
+  --line: rgba(34, 34, 34, 0.09);
+  --line-strong: rgba(34, 34, 34, 0.2);
+
+  /* ===== Elevasi & Shadow Halus Khas E-Commerce ===== */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.09);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.14);
+
+  /* ===== Warna Status Semantik ===== */
+  --danger: #D93025;
+  --danger-bg: #FEF2F2;
+  --success: #1B7A43;
+  --success-bg: #ECFDF3;
+  --warning: #B45309;
+  --warning-bg: #FFFBEB;
+
+  /* ===== Tipografi ===== */
+  --font-sans: var(--font-geist-sans), "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --t-h1: clamp(22px, 1.8vw + 15px, 30px);
+  --t-h2: clamp(18px, 0.9vw + 15px, 22px);
+  --t-h3: 17px;
+  --t-body: 15px;
+  --t-small: 14px;
+  --t-label: 13px;
+
+  /* ===== Spacing Scale ===== */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* ===== Layout & Grid ===== */
+  --wrap: 1200px;
+  --gut: 20px;
+  --nav-h: 72px;
+
+  /* ===== Radius ===== */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+  --r-pill: 999px;
+
+  /* ===== Motion & Micro-Interaction ===== */
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --m-panel: 200ms;
+  --m-image: 550ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@media (prefers-color-scheme: dark) {
+@media (max-width: 639px) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --gut: 14px;
+    --nav-h: 56px;
   }
 }
 
-html {
-  height: 100%;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html,
 body {
   max-width: 100vw;
   overflow-x: hidden;
+  min-height: 100%;
 }
 
 body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--ink);
+  background-color: var(--g-main);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
 }
 
 a {
@@ -42,8 +108,74 @@ a {
   text-decoration: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding-left: var(--gut);
+  padding-right: var(--gut);
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: var(--s-4);
+  z-index: 100;
+  padding: var(--s-2) var(--s-4);
+  background-color: var(--g-surface);
+  color: var(--brand-primary);
+  border: 2px solid var(--brand-primary);
+  border-radius: var(--r-sm);
+  font-size: var(--t-small);
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: var(--s-3);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
