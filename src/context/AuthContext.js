@@ -20,11 +20,11 @@ export const AuthContext = createContext({
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [role, setRole] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(auth));
   const [cartCount, setCartCount] = useState(0);
 
   const refreshCartCount = useCallback(async (uidOverride, roleOverride) => {
-    const targetUid = uidOverride ?? auth.currentUser?.uid;
+    const targetUid = uidOverride ?? auth?.currentUser?.uid;
     const targetRole = roleOverride ?? role;
     if (!targetUid || targetRole !== USER_ROLES.CUSTOMER) {
       setCartCount(0);
@@ -40,6 +40,10 @@ export function AuthProvider({ children }) {
   }, [role]);
 
   useEffect(() => {
+    if (!auth) {
+      return undefined;
+    }
+
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       if (!firebaseUser) {
         setUser(null);
